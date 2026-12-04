@@ -1,8 +1,9 @@
 # 🎱 8 Ball Pool 2D
 
-Juego de billar **8-ball** para dos jugadores locales, escrito en **GDScript** con **Godot 4.7** y exportado a **Web**. Todo el arte (mesa, bolas, taco, interfaz) y los efectos se generan por código: el proyecto no usa imágenes, fuentes ni audios externos.
+Juego de billar **8-ball** para dos jugadores locales, escrito en **GDScript** con **Godot 4.7** y exportado a **Web** y **Windows**. Todo el arte (mesa, bolas, taco, interfaz) y los efectos se generan por código: el proyecto no usa imágenes, fuentes ni audios externos.
 
 **[▶ Jugar en el navegador](https://brandon161-arch.github.io/juego-2-d-8-ball-pool/)** ·
+**[⬇ Descargar para Windows](descargar/8-ball-pool-2d-windows.zip)** ·
 **[⬇ Descargar versión web](descargar/8-ball-pool-2d-web.zip)** ·
 **[💻 Código fuente](https://github.com/Brandon161-arch/juego-2-d-8-ball-pool)**
 
@@ -92,7 +93,8 @@ La rotación visual es coherente: el shader de esfera rota la textura con la mat
 ├── project.godot             Configuración de Godot (Compatibility, 120 Hz)
 ├── export_presets.cfg        Preset «Web» sin threads
 ├── build/                    Exportación web jugable (index.html + wasm + pck)
-├── descargar/                ZIP de la versión web para descargar
+├── dist/windows/             Exportación de Windows (no versionada)
+├── descargar/                ZIP de Windows y de la versión web
 ├── index.html                Página de presentación con Jugar / Descargar
 ├── captura.jpg               Captura usada solo en la documentación
 └── README.md                 Este documento
@@ -122,7 +124,9 @@ El proyecto no tiene assets externos, así que no hace falta importar nada: bast
 
 ---
 
-## Exportar a Web
+## Exportar a Web y Windows
+
+### Web
 
 ```powershell
 # Crear la carpeta de salida si no existe
@@ -134,6 +138,19 @@ New-Item -ItemType Directory -Force build | Out-Null
 ```
 
 El preset `Web` está configurado con `variant/thread_support=false`, por lo que funciona en itch.io y GitHub Pages sin cabeceras especiales.
+
+### Windows
+
+```powershell
+New-Item -ItemType Directory -Force dist\windows | Out-Null
+
+& "C:\Users\duart\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe" `
+  --headless --path . --export-release "Windows Desktop" "dist/windows/8BallPool2D.exe"
+```
+
+El preset `Windows Desktop` usa `binary_format/embed_pck=true`, así que genera un **único `.exe` autónomo** para Windows 10/11 de 64 bits. Después se comprime junto al `LEEME.txt` en `descargar/8-ball-pool-2d-windows.zip`.
+
+> El ejecutable no está firmado digitalmente. Windows puede mostrar SmartScreen la primera vez: **Más información → Ejecutar de todas formas**.
 
 ### Probar localmente
 
@@ -168,7 +185,20 @@ La página de inicio usa rutas relativas (`build/` y `descargar/`), así que fun
 
 ## Descarga
 
-**[⬇ 8-ball-pool-2d-web.zip](descargar/8-ball-pool-2d-web.zip)** — contiene solo lo necesario para jugar (`index.html`, `index.js`, `index.wasm`, `index.pck`, iconos y un `LEEME.txt`).
+| Versión | Archivo | Tamaño | Cómo se usa |
+| --- | --- | --- | --- |
+| **Windows 10/11 · 64 bits** | [8-ball-pool-2d-windows.zip](descargar/8-ball-pool-2d-windows.zip) | ~36 MB | Descomprimir y ejecutar `8BallPool2D.exe`. |
+| **Web** | [8-ball-pool-2d-web.zip](descargar/8-ball-pool-2d-web.zip) | ~10 MB | Descomprimir y servir con un servidor estático. |
+
+### Windows
+
+1. Descomprime el ZIP.
+2. Ejecuta `8BallPool2D.exe`.
+3. Si aparece SmartScreen: **Más información → Ejecutar de todas formas**.
+
+No requiere instalación ni dependencias.
+
+### Web
 
 1. Descomprime el ZIP.
 2. Abre una terminal dentro de la carpeta.
@@ -179,6 +209,8 @@ La página de inicio usa rutas relativas (`build/` y `descargar/`), así que fun
    ```
 
 4. Abre <http://localhost:8000>.
+
+No abras `index.html` con doble clic: los navegadores bloquean WebAssembly y `.pck` sobre `file://`.
 
 También puedes descargar el **proyecto completo** desde GitHub con **Code → Download ZIP** y abrirlo con Godot 4.7.
 

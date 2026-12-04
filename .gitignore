@@ -1,5 +1,6 @@
 .godot/
-build/*.import
+dist/
+*.import
 *.tmp
 *.log
 .DS_Store

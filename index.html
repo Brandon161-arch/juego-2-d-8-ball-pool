@@ -138,16 +138,21 @@
     }
     .download {
       margin-top: 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 26px; flex-wrap: wrap;
-      padding: 30px;
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 20px;
+      padding: 28px;
       border-radius: 18px;
       border: 1px solid rgba(232, 183, 92, .28);
       background:
         radial-gradient(600px 220px at 0% 0%, rgba(47, 157, 111, .22), transparent 70%),
         linear-gradient(120deg, rgba(47, 157, 111, .12), rgba(232, 183, 92, .06));
     }
-    .download h2 { margin-bottom: 4px; }
+    .download-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    .download-grid .download { margin-top: 0; }
+    .download h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: -.01em; }
     .download p { margin: 0; color: var(--muted); max-width: 60ch; font-size: 14.5px; }
+    .download .note { margin-top: 10px; font-size: 12.5px; color: #b9cdc4; }
+    .download .btn { width: 100%; justify-content: center; }
+    .download h2 { margin-bottom: 4px; }
     code {
       font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
       font-size: .88em;
@@ -171,6 +176,7 @@
       .hero { grid-template-columns: 1fr; gap: 34px; padding-top: 42px; }
       .grid { grid-template-columns: 1fr 1fr; }
       .two { grid-template-columns: 1fr; }
+      .download-grid { grid-template-columns: 1fr; }
       nav.links a:not(.btn) { display: none; }
     }
     @media (max-width: 560px) {
@@ -207,7 +213,7 @@
         </p>
         <div class="actions">
           <a class="btn btn-primary" href="build/index.html">▶ Jugar ahora</a>
-          <a class="btn btn-ghost" href="descargar/8-ball-pool-2d-web.zip" download>⬇ Descargar (.zip)</a>
+          <a class="btn btn-ghost" href="descargar/8-ball-pool-2d-windows.zip" download>⬇ Descargar para Windows</a>
         </div>
         <div class="chips">
           <span class="chip">2 jugadores locales</span>
@@ -302,12 +308,25 @@
     </section>
 
     <section id="descargar">
-      <div class="download">
-        <div>
-          <h2>Descargar para jugar sin conexión</h2>
-          <p>El ZIP incluye el juego web completo. Descomprime, abre una terminal en la carpeta y ejecuta <code>python -m http.server 8000</code>; luego entra en <code>localhost:8000</code>.</p>
-        </div>
-        <a class="btn btn-primary" href="descargar/8-ball-pool-2d-web.zip" download>⬇ 8-ball-pool-2d-web.zip</a>
+      <h2>Descargar</h2>
+      <p class="sub">Elige cómo jugar. Ambas versiones incluyen el juego completo y funcionan sin conexión.</p>
+      <div class="download-grid">
+        <article class="download">
+          <div>
+            <h3>Windows 10/11 · 64 bits</h3>
+            <p>Sin instalación: descomprime el ZIP y ejecuta <code>8BallPool2D.exe</code>. Pantalla completa con <kbd>Alt</kbd> + <kbd>Enter</kbd>.</p>
+            <p class="note">Si Windows muestra SmartScreen, pulsa «Más información → Ejecutar de todas formas»: el ejecutable no está firmado.</p>
+          </div>
+          <a class="btn btn-primary" href="descargar/8-ball-pool-2d-windows.zip" download>⬇ Windows (.zip)</a>
+        </article>
+        <article class="download">
+          <div>
+            <h3>Web · cualquier navegador</h3>
+            <p>Descomprime el ZIP y sírvelo con <code>python -m http.server 8000</code>. También puedes subir su contenido a itch.io o GitHub Pages.</p>
+            <p class="note">No abras <code>index.html</code> con doble clic: el navegador bloquea WebAssembly sobre <code>file://</code>.</p>
+          </div>
+          <a class="btn btn-ghost" href="descargar/8-ball-pool-2d-web.zip" download>⬇ Web (.zip)</a>
+        </article>
       </div>
     </section>
   </div>
