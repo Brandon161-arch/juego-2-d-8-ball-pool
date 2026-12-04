@@ -1,0 +1,9 @@
+78098b89c88a74ebe8c20117b8754620
+::res://::1796353712
+export_presets.cfg::TextFile::-1::1796353680::0::1::::<><><>0<>0<><>::
+main.gd::GDScript::5958813725923585371::1796355977::0::1::::<>Node2D<><>0<>0<><>::
+main.tscn::PackedScene::-1::1796353676::0::1::::<><><>0<>0<><>::res://main.gd
+::res://build/::1796355886
+index.apple-touch-icon.png::CompressedTexture2D::7942830390715642264::1796355886::1796354367::1::::<><><>0<>0<>2780870f6f6ef0e67ab11a1e5aec7f8e<>res://.godot/imported/index.apple-touch-icon.png-dcd2c094bfa3f769157f6f2ba930cc56.ctex::
+index.icon.png::CompressedTexture2D::4400351003704043547::1796355886::1796354367::1::::<><><>0<>0<>bbf69d329500c094ef92ee7ead3d4c90<>res://.godot/imported/index.icon.png-96098a584bb713a61c1e8aa1df56a1bb.ctex::
+index.png::CompressedTexture2D::2421996650587913549::1796355885::1796354367::1::::<><><>0<>0<>ce1a2e1dc2cd6db3f091d93a225bb568<>res://.godot/imported/index.png-659c11691fe5279cf81f33eb936290a4.ctex::
