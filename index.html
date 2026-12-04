@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8 Ball Pool 2D · Billar web hecho con Godot</title>
+  <meta name="description" content="Juego de billar 8-ball para dos jugadores locales, hecho con Godot 4.7 y exportado a Web. Física propia, gráficos generados por código y descarga gratuita.">
+  <meta name="theme-color" content="#071010">
+  <style>
+    :root {
+      --bg: #071010;
+      --panel: #0d1a17;
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #eef4ef;
+      --muted: #9db3aa;
+      --green: #2f9d6f;
+      --green-soft: rgba(47, 157, 111, 0.16);
+      --gold: #e8b75c;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+      background:
+        radial-gradient(1200px 700px at 75% -10%, rgba(47, 157, 111, 0.20), transparent 60%),
+        radial-gradient(900px 600px at 0% 110%, rgba(232, 183, 92, 0.10), transparent 60%),
+        var(--bg);
+      min-height: 100vh;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1120px, 92vw); margin: 0 auto; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(7, 16, 16, 0.74);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .01em; text-decoration: none; }
+    .ball {
+      width: 30px; height: 30px; border-radius: 50%; position: relative; flex: none;
+      background: radial-gradient(circle at 32% 26%, #3c4248, #0a0b0d 68%);
+      box-shadow: inset 0 0 0 2px #1c1f22, 0 4px 10px rgba(0, 0, 0, .5);
+    }
+    .ball::after {
+      content: "8"; position: absolute; inset: 7px; border-radius: 50%;
+      background: #f7f4ea; color: #111; font-size: 10px; font-weight: 800;
+      display: grid; place-items: center;
+    }
+    nav.links { display: flex; align-items: center; gap: 20px; }
+    nav.links a { color: var(--muted); text-decoration: none; font-size: 14px; }
+    nav.links a:hover { color: #fff; }
+    .nav .btn { padding: 8px 14px; font-size: 13px; }
+
+    .hero { padding: 64px 0 34px; display: grid; grid-template-columns: 1.02fr .98fr; gap: 48px; align-items: center; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      border: 1px solid rgba(47, 157, 111, .38);
+      background: var(--green-soft);
+      color: #9fe3c4; font-size: 12px; font-weight: 700;
+      letter-spacing: .10em; text-transform: uppercase;
+    }
+    h1 { font-size: clamp(44px, 6.2vw, 76px); line-height: .98; margin: 20px 0 14px; letter-spacing: -.035em; }
+    h1 span { color: var(--gold); }
+    .lead { color: var(--muted); font-size: 18px; max-width: 48ch; margin: 0 0 28px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 13px 22px; border-radius: 11px;
+      font-weight: 700; font-size: 15px; text-decoration: none;
+      border: 1px solid transparent;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(180deg, #f4cd82, #dda748);
+      color: #241708;
+      box-shadow: 0 12px 28px rgba(221, 167, 72, .28);
+    }
+    .btn-primary:hover { box-shadow: 0 16px 34px rgba(221, 167, 72, .38); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, .035);
+      border-color: var(--line);
+      color: var(--text);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, .07); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .chip {
+      font-size: 12px; color: var(--muted);
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 11px; background: rgba(255, 255, 255, .02);
+    }
+    .shot {
+      border-radius: 18px; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .14);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, .55), 0 0 0 1px rgba(47, 157, 111, .12);
+      background: #0a1412;
+      transform: rotate(.5deg);
+    }
+    .shot img { display: block; width: 100%; height: auto; }
+
+    section { padding: 30px 0; }
+    h2 { font-size: clamp(26px, 3.6vw, 38px); letter-spacing: -.025em; margin: 0 0 6px; }
+    .sub { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .015));
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card .icon { font-size: 20px; line-height: 1; display: block; margin-bottom: 10px; }
+    .card h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: .01em; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 10px; }
+    ul.clean { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    ul.clean li { color: var(--muted); position: relative; padding-left: 24px; font-size: 14.5px; }
+    ul.clean li::before {
+      content: ""; position: absolute; left: 0; top: .58em;
+      width: 8px; height: 8px; border-radius: 50%; background: var(--gold);
+      box-shadow: 0 0 10px rgba(232, 183, 92, .5);
+    }
+    ul.clean li strong { color: var(--text); font-weight: 600; }
+    kbd {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: .82em;
+      background: rgba(0, 0, 0, .38);
+      border: 1px solid var(--line);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 1px 5px;
+      color: #dce9e2;
+    }
+    .download {
+      margin-top: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 26px; flex-wrap: wrap;
+      padding: 30px;
+      border-radius: 18px;
+      border: 1px solid rgba(232, 183, 92, .28);
+      background:
+        radial-gradient(600px 220px at 0% 0%, rgba(47, 157, 111, .22), transparent 70%),
+        linear-gradient(120deg, rgba(47, 157, 111, .12), rgba(232, 183, 92, .06));
+    }
+    .download h2 { margin-bottom: 4px; }
+    .download p { margin: 0; color: var(--muted); max-width: 60ch; font-size: 14.5px; }
+    code {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: .88em;
+      background: rgba(0, 0, 0, .36);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 2px 6px;
+      color: #cfe9dc;
+    }
+    footer {
+      margin-top: 34px;
+      border-top: 1px solid var(--line);
+      padding: 24px 0 44px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    footer a { color: #cfe2da; text-decoration: none; }
+    footer a:hover { color: #fff; text-decoration: underline; }
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; gap: 34px; padding-top: 42px; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      .two { grid-template-columns: 1fr; }
+      nav.links a:not(.btn) { display: none; }
+    }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 44px; }
+      .actions .btn { width: 100%; justify-content: center; }
+      .download { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#inicio"><span class="ball" aria-hidden="true"></span> 8 Ball Pool 2D</a>
+    <nav class="links">
+      <a href="#como-jugar">Cómo jugar</a>
+      <a href="#reglas">Reglas</a>
+      <a href="#tecnica">Técnica</a>
+      <a class="btn btn-ghost" href="build/index.html">▶ Jugar</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap" id="inicio">
+    <section class="hero">
+      <div>
+        <span class="kicker">● Godot 4 · Web</span>
+        <h1>Billar <span>8-ball</span><br>en tu navegador</h1>
+        <p class="lead">
+          Dos jugadores, una mesa y física propia. Apunta con el mouse o el dedo,
+          carga la fuerza y demuestra quién domina la 8 negra.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="build/index.html">▶ Jugar ahora</a>
+          <a class="btn btn-ghost" href="descargar/8-ball-pool-2d-web.zip" download>⬇ Descargar (.zip)</a>
+        </div>
+        <div class="chips">
+          <span class="chip">2 jugadores locales</span>
+          <span class="chip">Física a 120 Hz</span>
+          <span class="chip">Efecto y ajuste fino</span>
+          <span class="chip">100 % generado por código</span>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="captura.jpg" alt="Captura del juego: mesa de billar verde con las 16 bolas y la guía de apuntado" loading="lazy">
+      </figure>
+    </section>
+
+    <section id="como-jugar">
+      <h2>Cómo jugar</h2>
+      <p class="sub">Todo con mouse, teclado o pantalla táctil. La guía te muestra dónde va a chocar la blanca antes de tirar.</p>
+      <div class="grid">
+        <article class="card">
+          <span class="icon" aria-hidden="true">🎯</span>
+          <h3>Apuntar</h3>
+          <p>Mueve el mouse o arrastra el dedo hacia donde quieres que vaya la bola blanca. La mira sigue esa dirección, sin inversiones.</p>
+        </article>
+        <article class="card">
+          <span class="icon" aria-hidden="true">💪</span>
+          <h3>Cargar fuerza</h3>
+          <p>Mantén el clic y arrastra hacia atrás para cargar, o usa la barra lateral. Suelta para golpear. <kbd>Esc</kbd> o clic derecho cancela.</p>
+        </article>
+        <article class="card">
+          <span class="icon" aria-hidden="true">🌀</span>
+          <h3>Efecto</h3>
+          <p>Mueve el punto del selector circular: arriba topspin, abajo retroceso y a los lados efecto lateral. También hay ajuste fino con <kbd>Shift</kbd>.</p>
+        </article>
+        <article class="card">
+          <span class="icon" aria-hidden="true">🎱</span>
+          <h3>Bola en mano</h3>
+          <p>Tras una falta, coloca la blanca donde quieras con un clic en una zona libre. <kbd>R</kbd> reinicia la partida.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="reglas">
+      <h2>Reglas</h2>
+      <p class="sub">8-ball simplificado para partidas rápidas.</p>
+      <div class="two">
+        <article class="card">
+          <h3>Desarrollo de la partida</h3>
+          <ul class="clean">
+            <li>La mesa empieza <strong>abierta</strong>: el primer grupo embocado (lisas 1–7 o rayadas 9–15) se asigna a quien lo mete.</li>
+            <li>Si embocas una bola de tu grupo, <strong>repites turno</strong>.</li>
+            <li>Meter la blanca, no tocar nada o golpear primero una bola rival es <strong>falta</strong>.</li>
+            <li>La 8 negra se juega al final: ganas si metes la 8 después de limpiar tu grupo.</li>
+            <li>Pierdes si metes la 8 antes de tiempo o junto con la blanca. Si entra en el saque, se vuelve a colocar la mesa.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Controles rápidos</h3>
+          <ul class="clean">
+            <li><strong>Clic izquierdo</strong> mantenido + arrastrar: cargar fuerza.</li>
+            <li><strong>Soltar</strong>: ejecutar el tiro.</li>
+            <li><strong>Clic derecho</strong> o <kbd>Esc</kbd>: cancelar el tiro.</li>
+            <li><kbd>Shift</kbd>: apuntado fino (1/5 de sensibilidad).</li>
+            <li><strong>Segundo dedo</strong>: ajuste fino en táctil.</li>
+            <li><kbd>R</kbd>: nueva partida.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="tecnica">
+      <h2>Física y rendimiento</h2>
+      <p class="sub">Un motor de billar pequeño, determinista y pensado para correr suave en el navegador.</p>
+      <div class="two">
+        <article class="card">
+          <h3>Simulación</h3>
+          <ul class="clean">
+            <li>Física propia a <strong>120 Hz</strong> con <strong>6 subpasos</strong> por frame y delta limitado: sin tunneling.</li>
+            <li>Velocidad lineal y angular por bola: primero <strong>desliza</strong>, luego rueda puro con muy poca resistencia.</li>
+            <li>Restitución ≈ <strong>0.96</strong> bola-bola y ≈ <strong>0.82</strong> en bandas, con transferencia de spin.</li>
+            <li>Umbral de reposo para dormir las bolas y no gastar CPU.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Gráficos</h3>
+          <ul class="clean">
+            <li>Mesa y bolas <strong>pre-renderizadas una sola vez</strong> en texturas generadas por código.</li>
+            <li>Bolas con shader de esfera: rotación real, luz difusa y brillo especular.</li>
+            <li>Renderer <strong>Compatibility</strong>, sin threads: listo para itch.io y GitHub Pages.</li>
+            <li><code>queue_redraw()</code> solo cuando algo cambia. Sin assets externos.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="descargar">
+      <div class="download">
+        <div>
+          <h2>Descargar para jugar sin conexión</h2>
+          <p>El ZIP incluye el juego web completo. Descomprime, abre una terminal en la carpeta y ejecuta <code>python -m http.server 8000</code>; luego entra en <code>localhost:8000</code>.</p>
+        </div>
+        <a class="btn btn-primary" href="descargar/8-ball-pool-2d-web.zip" download>⬇ 8-ball-pool-2d-web.zip</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap">
+  <span>Hecho con Godot 4.7 · GDScript · sin assets externos.</span>
+  <span>
+    <a href="https://github.com/Brandon161-arch/juego-2-d-8-ball-pool" target="_blank" rel="noopener">Código en GitHub</a>
+    · <a href="README.md">Documentación</a>
+  </span>
+</footer>
+
+</body>
+</html>
